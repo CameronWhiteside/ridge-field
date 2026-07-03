@@ -3,8 +3,16 @@
 //! Grows a friction-ridge print by relaxing the Kücken–Champod anisotropic
 //! interaction model (Düring et al. 2019, J. Math. Biol. 78:2171–2206,
 //! CC BY 4.0) over a configurable boundary `Shape` and orientation `Field`.
-//! All arithmetic is `f32` with fixed operation order so a given `(spec, seed)`
-//! yields a byte-identical print on every platform.
+//! All arithmetic is `f32` with fixed operation order (no `rand`, no clock,
+//! no threads, no `HashMap` iteration), so a given `(spec, seed)` is
+//! deterministic and yields a byte-identical print on a given
+//! platform/toolchain. Cross-platform bit-identity is **not** guaranteed:
+//! the pipeline calls transcendental functions (`sin`/`cos`/`atan2` in
+//! `field`, `exp` in `forces`, `powf` in `shape`) that resolve to the
+//! platform's libm, which can differ in the last ULP across OS/arch/toolchain
+//! versions. Achieving true cross-target bit-identity would require vendoring
+//! a correctly-rounded or otherwise fixed libm implementation; that is a
+//! deferred option, not something this crate currently does.
 #![forbid(unsafe_code)]
 
 pub mod extract;
@@ -60,6 +68,9 @@ pub enum RidgeError {
 fn validate(spec: &RidgeSpec) -> Result<(), RidgeError> {
     if spec.params.particle_count == 0 {
         return Err(RidgeError::ZeroParticles);
+    }
+    if !spec.params.spacing.is_finite() || spec.params.spacing <= 0.0 {
+        return Err(RidgeError::DegenerateShape);
     }
     let bounds = spec.shape.bounds();
     let area = (bounds.max.x - bounds.min.x) * (bounds.max.y - bounds.min.y);
