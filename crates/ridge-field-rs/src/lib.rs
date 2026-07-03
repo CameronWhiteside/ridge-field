@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod hash;
+pub mod field;
 pub mod forces;
 pub mod shape;
 pub mod vec2;
