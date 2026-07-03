@@ -15,10 +15,14 @@ impl Vec2 {
         Self { x, y }
     }
     /// Componentwise addition.
+    // Named `add`/`sub` (rather than the `std::ops::Add`/`Sub` traits) per the
+    // crate's canonical Vec2 API.
+    #[allow(clippy::should_implement_trait)]
     pub fn add(self, o: Vec2) -> Vec2 {
         Vec2::new(self.x + o.x, self.y + o.y)
     }
     /// Componentwise subtraction.
+    #[allow(clippy::should_implement_trait)]
     pub fn sub(self, o: Vec2) -> Vec2 {
         Vec2::new(self.x - o.x, self.y - o.y)
     }

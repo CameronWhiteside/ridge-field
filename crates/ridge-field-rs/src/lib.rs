@@ -11,5 +11,6 @@ pub mod hash;
 pub mod field;
 pub mod forces;
 pub mod shape;
+pub mod extract;
 pub mod simulate;
 pub mod vec2;
