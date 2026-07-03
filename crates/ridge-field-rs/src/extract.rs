@@ -381,8 +381,16 @@ mod tests {
     fn is_deterministic() {
         let (_, a) = print();
         let (_, b) = print();
-        let pa: Vec<usize> = a.ridges.iter().map(|r| r.points.len()).collect();
-        let pb: Vec<usize> = b.ridges.iter().map(|r| r.points.len()).collect();
+        let pa: Vec<Vec<(f32, f32)>> = a
+            .ridges
+            .iter()
+            .map(|r| r.points.iter().map(|p| (p.x, p.y)).collect())
+            .collect();
+        let pb: Vec<Vec<(f32, f32)>> = b
+            .ridges
+            .iter()
+            .map(|r| r.points.iter().map(|p| (p.x, p.y)).collect())
+            .collect();
         assert_eq!(pa, pb);
     }
 }
