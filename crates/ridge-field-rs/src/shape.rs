@@ -80,9 +80,35 @@ impl Shape {
             return p;
         }
         match *self {
-            Shape::Square { center, .. } => {
+            Shape::Square {
+                center,
+                corner_radius,
+                ..
+            } if corner_radius <= 0.0 => {
+                // Sharp corners: `signed_value` is homogeneous degree-1 in the
+                // offset from `center`, so a single radial rescale by `1/val`
+                // lands exactly on the boundary.
                 let offset = p.sub(center);
                 center.add(offset.scale(1.0 / val))
+            }
+            Shape::Square { center, .. } => {
+                // Rounded corners: the `inset` term breaks the homogeneity
+                // that makes a single radial rescale exact, so bisect along
+                // the ray from `center` through `p` for the `t` that lands
+                // `signed_value` on the boundary.
+                let offset = p.sub(center);
+                let mut lo = 0.0f32;
+                let mut hi = 1.0f32;
+                for _ in 0..40 {
+                    let mid = 0.5 * (lo + hi);
+                    let candidate = center.add(offset.scale(mid));
+                    if self.signed_value(candidate) > 1.0 {
+                        hi = mid;
+                    } else {
+                        lo = mid;
+                    }
+                }
+                center.add(offset.scale(lo))
             }
             Shape::Superellipse {
                 center, exponent, ..
@@ -135,6 +161,32 @@ mod tests {
         let s = unit_square();
         let clamped = s.clamp_inside(Vec2::new(1.5, 0.5));
         assert!(s.signed_value(clamped) <= 1.0 + 1e-5);
+    }
+
+    #[test]
+    fn rounded_square_clamp_lands_inside_boundary() {
+        let s = Shape::Square {
+            center: Vec2::new(0.5, 0.5),
+            half: 0.5,
+            corner_radius: 0.15,
+        };
+        let outside_points = [
+            Vec2::new(1.5, 0.5),
+            Vec2::new(0.5, -0.7),
+            Vec2::new(1.4, 1.4), // outside near a rounded corner
+            Vec2::new(-0.3, -0.3),
+            Vec2::new(2.0, 0.55),
+        ];
+        for p in outside_points {
+            let clamped = s.clamp_inside(p);
+            assert!(
+                s.signed_value(clamped) <= 1.0 + 1e-4,
+                "point {:?} clamped to {:?} with signed_value {}",
+                p,
+                clamped,
+                s.signed_value(clamped)
+            );
+        }
     }
 
     #[test]
