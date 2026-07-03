@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: ridge-field
+message: >-
+  This library implements the anisotropic interaction fingerprint model of
+  Düring et al. (2019), with modifications. If you use it, please cite the paper.
+authors:
+  - family-names: Whiteside
+    given-names: Cameron
+license: MIT
+references:
+  - type: article
+    title: An anisotropic interaction model for simulating fingerprints
+    authors:
+      - {family-names: Düring, given-names: Bertram}
+      - {family-names: Gottschlich, given-names: Carsten}
+      - {family-names: Huckemann, given-names: Stephan}
+      - {family-names: Kreusser, given-names: Lisa Maria}
+      - {family-names: Schönlieb, given-names: Carola-Bibiane}
+    journal: Journal of Mathematical Biology
+    volume: 78
+    year: 2019
+    start: 2171
+    end: 2206
+    doi: 10.1007/s00285-019-01338-3
+    notes: Open Access, CC BY 4.0.
