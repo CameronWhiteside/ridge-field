@@ -13,4 +13,5 @@ pub mod forces;
 pub mod shape;
 pub mod extract;
 pub mod simulate;
+pub mod svg;
 pub mod vec2;
