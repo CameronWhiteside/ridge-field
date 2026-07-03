@@ -9,4 +9,5 @@
 
 pub mod hash;
 pub mod forces;
+pub mod shape;
 pub mod vec2;
