@@ -6,3 +6,5 @@
 //! All arithmetic is `f32` with fixed operation order so a given `(spec, seed)`
 //! yields a byte-identical print on every platform.
 #![forbid(unsafe_code)]
+
+pub mod hash;
