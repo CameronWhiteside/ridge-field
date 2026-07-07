@@ -1,6 +1,6 @@
 [package]
 name = "ridge-field-rs"
-version = "0.0.0"
+version = "0.1.0"
 description = "Deterministic synthetic friction-ridge print generation (anisotropic interaction model)."
 edition.workspace = true
 license.workspace = true
